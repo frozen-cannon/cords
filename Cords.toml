@@ -1,0 +1,11 @@
+[general]
+allow_exceptions = true
+convention = "kebab"
+enabled = true
+use_gitignore = true
+minimum_length = 4
+ignore_dotfiles = true
+
+[exceptions]
+repo = ["README.md", "LICENSE.md"]
+rust = ["Cargo.toml", "Cargo.lock"]
