@@ -1,97 +1,158 @@
 use colored::Colorize;
-use regex::Regex;
+// use regex::Regex;
+// use serde::Deserialize;
 use std::{
     env::args,
     fs::{self, DirEntry},
+    path::PathBuf,
 };
 
 fn main() {
     let args: Vec<String> = args().collect();
     // let current_dir = &args[0];
     let args = &args[1..];
-
-    let target_dir = &args[0];
-    println!("{target_dir}");
-
-    let entries = fs::read_dir(target_dir)
-        .expect("Error reading dir")
-        .map(|f| f.expect(""));
-
-    let desired_case = Case::Kebab;
-
-    let mut files = vec![];
-    let mut dirs = vec![];
-    let mut other = vec![];
-
-    for entry in entries {
-        if entry.metadata().unwrap().is_file() {
-            let current_convention = check_for_existing_convention(&entry);
-            files.push((entry, current_convention));
-        } else if entry.metadata().unwrap().is_dir() {
-            let current_convention = check_for_existing_convention(&entry);
-            dirs.push((entry, current_convention));
-        } else {
-            let current_convention = check_for_existing_convention(&entry);
-            other.push((entry, current_convention));
-        }
+    let mut target_dir = "temp";
+    if !args.is_empty() {
+        target_dir = &args[0];
     }
 
-    for (i, c) in dirs {
-        let item_name = i.file_name();
-        let colored_item_name = item_name.to_str().unwrap();
-        if c == desired_case {
-            println!("{}", colored_item_name.green())
-        } else {
-            println!("{}", colored_item_name.red())
-        }
-    }
-    for (i, c) in files {
-        let item_name = i.file_name();
+    let welcome_msg = format!(
+        "
+        Welcome to Cords, we're working on the following dir: {}",
+        target_dir,
+    )
+    .green();
 
-        let colored_item_name = item_name.to_str().unwrap();
-        if c == desired_case {
-            println!("{}", colored_item_name.green())
-        } else {
-            println!("{}", colored_item_name.red())
-        }
+    let target_dir = PathBuf::from(target_dir);
+
+    println!("{welcome_msg}");
+
+    let dirs = get_directories(&target_dir);
+
+    println!("The following are dirs: ");
+    for d in dirs {
+        println!("{:?}", d.path());
     }
 }
 
-fn check_for_existing_convention(entry: &DirEntry) -> Case {
-    let kebab = Regex::new(r"^_?[a-z0-9]+(?:-+[a-z0-9]+)*$").unwrap();
-    let binding = entry.file_name();
-    let mut extension_length = 0;
-    if !entry.metadata().unwrap().is_dir() && entry.path().extension().unwrap_or_default().len() > 0
-    {
-        extension_length = entry.path().extension().unwrap().len() + 1
-    }
+fn get_directories(target_path: &PathBuf) -> Vec<DirEntry> {
+    let entries = fs::read_dir(target_path).expect("Error reading dir");
 
-    let filename = &binding.to_str().expect("")[0..binding.len() - extension_length];
-
-    if kebab.is_match(filename) {
-        Case::Kebab
-    } else {
-        Case::Unknown
-    }
-
-    // println!("Filename: {:?}", &binding);
-    // println!("Extension length: {:?}", &extension_length);
-    // println!("Actual filename: {:?}", &filename);
-
-    // match convention {
-    //     Case::Kebab => {
-    //         // Check if the entry matches the convention
-    //         kebab.is_match(filename)
-    //     }
-    //     _ => false,
-    // }
+    let dirs: Vec<DirEntry> = entries
+        .into_iter()
+        .map(|f| f.unwrap())
+        .filter(|f| f.file_type().unwrap().is_dir())
+        .collect();
+    dirs
 }
 
-#[derive(Debug, PartialEq)]
-enum Case {
-    // Camel,
-    Kebab,
-    // Pascal,
-    // Snake,
-    Unknown,
+fn get_files(target_path: &PathBuf) -> Vec<DirEntry> {
+    let entries = fs::read_dir(target_path).expect("Error reading dir");
+
+    let files: Vec<DirEntry> = entries
+        .into_iter()
+        .map(|f| f.unwrap())
+        .filter(|f| f.file_type().unwrap().is_file())
+        .collect();
+    files
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{fs::File, path::PathBuf};
+
+    use super::*;
+
+    fn getter_dirnames() -> Vec<&'static str> {
+        let dummy_dirs = vec![
+            "dummy-dir",
+            "dummy_dir",
+            "dummy_directory",
+            "dummy dir",
+            "dummYdir",
+            "dummdir",
+        ];
+        dummy_dirs
+    }
+    fn getter_filenames() -> Vec<&'static str> {
+        let dummy_files = vec![
+            "dummy-file.txt",
+            "dummyfile..c",
+            "dummyFile.jpg",
+            "dummy_file.bak",
+            "dummy. file",
+            "dummyfile01.file.",
+            "Dummy-file.mp3",
+            "DummyFile.exe",
+        ];
+        dummy_files
+    }
+    fn create_temporal_files_and_dirs(path: &PathBuf) {
+        let dummy_dirs = getter_dirnames();
+        let dummy_files = getter_filenames();
+
+        for dir_name in dummy_dirs {
+            let dir_path = &path.join(dir_name);
+            let _ = fs::create_dir_all(dir_path).expect("Failed to create directory");
+        }
+        for dummy in &dummy_files {
+            let file_path = &path.join(dummy);
+            let _ = File::create(file_path);
+        }
+    }
+
+    #[test]
+    fn test_directory_getter() {
+        let working_dir = PathBuf::from("temp");
+        create_temporal_files_and_dirs(&working_dir);
+
+        let actual_directories: Vec<PathBuf> = getter_dirnames()
+            .iter()
+            .map(|f| working_dir.join(f))
+            .collect();
+
+        let actual_files: Vec<PathBuf> = getter_filenames()
+            .iter()
+            .map(|f| working_dir.join(f))
+            .collect();
+
+        let gotten_dirs: Vec<PathBuf> = get_directories(&working_dir.to_path_buf())
+            .iter()
+            .map(|f| f.path())
+            .collect();
+
+        // Test the dirs
+        assert_eq!(actual_directories, gotten_dirs);
+        for un_expected in &actual_files {
+            let present = gotten_dirs.contains(&un_expected);
+            assert!(!present);
+        }
+
+        let _ = fs::remove_dir_all(working_dir);
+    }
+
+    #[test]
+    fn test_files_getter() {
+        let working_dir = PathBuf::from("temp");
+        create_temporal_files_and_dirs(&working_dir);
+        let directories: Vec<PathBuf> = getter_dirnames()
+            .iter()
+            .map(|f| working_dir.join(f))
+            .collect();
+
+        let files: Vec<PathBuf> = getter_filenames()
+            .iter()
+            .map(|f| working_dir.join(f))
+            .collect();
+
+        let gotten_files: Vec<PathBuf> = get_files(&working_dir).iter().map(|f| f.path()).collect();
+
+        assert_eq!(&gotten_files, &files);
+        for un_expected in &directories {
+            let present = gotten_files.contains(&un_expected);
+            assert!(!present);
+        }
+
+        let _ = fs::remove_dir_all(working_dir);
+    }
 }

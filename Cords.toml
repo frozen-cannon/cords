@@ -1,8 +1,8 @@
 [general]
-allow_exceptions = true
+allow_exceptions = true # see [exceptions]
 convention = "kebab"
-enabled = true
-use_gitignore = true
+enabled = true          # Enable/disable the convention on this directory
+use_gitignore = true    # Read the .gitignore file
 minimum_length = 4
 ignore_dotfiles = true
 

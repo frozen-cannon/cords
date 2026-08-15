@@ -13,7 +13,7 @@
                     "run",
                     "--bin=cords",
                     "--",
-                    "test"
+                    "temp"
                 ]
             },
             "args": []
