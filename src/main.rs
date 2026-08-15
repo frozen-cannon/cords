@@ -1,18 +1,23 @@
+use colored::Colorize;
+use regex::Regex;
 use std::{
     env::args,
     fs::{self, DirEntry},
 };
-
-use regex::Regex;
 
 fn main() {
     let args: Vec<String> = args().collect();
     // let current_dir = &args[0];
     let args = &args[1..];
 
-    let entries = fs::read_dir(&args[0])
+    let target_dir = &args[0];
+    println!("{target_dir}");
+
+    let entries = fs::read_dir(target_dir)
         .expect("Error reading dir")
         .map(|f| f.expect(""));
+
+    let desired_case = Case::Kebab;
 
     let mut files = vec![];
     let mut dirs = vec![];
@@ -20,37 +25,47 @@ fn main() {
 
     for entry in entries {
         if entry.metadata().unwrap().is_file() {
-            files.push(entry);
+            let current_convention = check_for_existing_convention(&entry);
+            files.push((entry, current_convention));
         } else if entry.metadata().unwrap().is_dir() {
-            dirs.push(entry);
+            let current_convention = check_for_existing_convention(&entry);
+            dirs.push((entry, current_convention));
         } else {
-            other.push(entry);
+            let current_convention = check_for_existing_convention(&entry);
+            other.push((entry, current_convention));
         }
     }
 
-    println!("All files:");
-    for ent in files {
-        let current_convention = check_for_existing_convention(&ent);
-        println!("{:?} = {:?}", ent, current_convention)
+    for (i, c) in dirs {
+        let item_name = i.file_name();
+        let colored_item_name = item_name.to_str().unwrap();
+        if c == desired_case {
+            println!("{}", colored_item_name.green())
+        } else {
+            println!("{}", colored_item_name.red())
+        }
     }
-    // println!("All directories:");
-    // for ent in dirs {
-    //     println!("{:?}", ent)
-    // }
-    // println!("All other:");
-    // for ent in other {
-    //     println!("{:?}", ent)
-    // }
+    for (i, c) in files {
+        let item_name = i.file_name();
+
+        let colored_item_name = item_name.to_str().unwrap();
+        if c == desired_case {
+            println!("{}", colored_item_name.green())
+        } else {
+            println!("{}", colored_item_name.red())
+        }
+    }
 }
 
 fn check_for_existing_convention(entry: &DirEntry) -> Case {
     let kebab = Regex::new(r"^_?[a-z0-9]+(?:-+[a-z0-9]+)*$").unwrap();
     let binding = entry.file_name();
-    // let extension = entry.path().extension().unwrap().len();
     let mut extension_length = 0;
-    if !entry.path().extension().unwrap().is_empty() {
+    if !entry.metadata().unwrap().is_dir() && entry.path().extension().unwrap_or_default().len() > 0
+    {
         extension_length = entry.path().extension().unwrap().len() + 1
     }
+
     let filename = &binding.to_str().expect("")[0..binding.len() - extension_length];
 
     if kebab.is_match(filename) {
@@ -72,7 +87,7 @@ fn check_for_existing_convention(entry: &DirEntry) -> Case {
     // }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum Case {
     // Camel,
     Kebab,
