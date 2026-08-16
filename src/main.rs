@@ -27,12 +27,44 @@ fn main() {
 
     println!("The following are dirs: ");
     for d in &dirs {
-        let is_kebab = caser::check_for_kebab_case(&d.path());
-        println!("{:?} | {}", d.path(), is_kebab);
+        let target = d.file_name();
+        let target = target.to_str().unwrap();
+        if caser::check_for_kebab_case(target) {
+            let print = format!("{:?}", d.file_name()).green();
+            println!("{print}");
+        } else if caser::check_for_snake_case(target) {
+            let print = format!("{:?}", d.file_name()).blue();
+            println!("{print}");
+        } else if caser::check_for_pascal_case(target) {
+            let print = format!("{:?}", d.file_name()).yellow();
+            println!("{print}");
+        } else if caser::check_for_camel_case(target) {
+            let print = format!("{:?}", d.file_name()).cyan();
+            println!("{print}");
+        } else {
+            let print = format!("{:?}", d.file_name()).red();
+            println!("{print}");
+        }
     }
     println!("The following are files: ");
     for d in &files {
-        let is_kebab = caser::check_for_kebab_case(&d.path());
-        println!("{:?} | {}", d.path(), is_kebab);
+        let target = d.file_name();
+        let target = target.to_str().unwrap();
+        if caser::check_for_kebab_case(&target) {
+            let print = format!("{:?}", d.file_name()).green();
+            println!("{print}");
+        } else if caser::check_for_snake_case(target) {
+            let print = format!("{:?}", d.file_name()).blue();
+            println!("{print}");
+        } else if caser::check_for_pascal_case(target) {
+            let print = format!("{:?}", d.file_name()).yellow();
+            println!("{print}");
+        } else if caser::check_for_camel_case(target) {
+            let print = format!("{:?}", d.file_name()).cyan();
+            println!("{print}");
+        } else {
+            let print = format!("{:?}", d.file_name()).red();
+            println!("{print}");
+        }
     }
 }

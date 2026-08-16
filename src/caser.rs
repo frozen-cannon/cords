@@ -1,121 +1,287 @@
 use regex::Regex;
-use std::path::PathBuf;
 
-pub fn check_for_kebab_case(target: &PathBuf) -> bool {
-    let kebab_regex = Regex::new(r"^[a-z0-9]+(-[a-z0-9]+)*(\.[a-zA-Z0-9]+)*$").unwrap();
-    kebab_regex.is_match(target.to_str().expect(""))
+pub fn check_for_kebab_case(target: &str) -> bool {
+    let kebab_regex = Regex::new(r"^[_.]?([a-z0-9]+-)*[a-z0-9]+(\.[a-z0-9]+)*$").unwrap();
+    kebab_regex.is_match(target)
+}
+pub fn check_for_snake_case(target: &str) -> bool {
+    let kebab_regex = Regex::new(r"^[_.]?([a-z0-9]+_)*[a-z0-9]+(\.[a-z0-9]+)*$").unwrap();
+    kebab_regex.is_match(target)
+}
+pub fn check_for_camel_case(target: &str) -> bool {
+    let kebab_regex = Regex::new(r"^[_.]?[a-z][a-z0-9]*([A-Z][a-z0-9]*)*(\.[a-z0-9]+)*$").unwrap();
+    kebab_regex.is_match(target)
+}
+pub fn check_for_pascal_case(target: &str) -> bool {
+    let kebab_regex = Regex::new(r"^[_.]?([A-Z][a-z0-9]*)+(\.[a-z0-9]+)*$").unwrap();
+    kebab_regex.is_match(target)
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::caser::check_for_kebab_case;
-    use std::path::PathBuf;
+    use crate::caser::{
+        check_for_camel_case, check_for_kebab_case, check_for_pascal_case, check_for_snake_case,
+    };
 
-    fn dummy_names() -> Vec<&'static str> {
+    fn kebab_names() -> Vec<&'static str> {
         let names = vec![
-            // --- Standard Naming Conventions ---
-            "snake_case_file.txt",
-            "kebab-case-file.txt",
-            "camelCaseFile.txt",
-            "PascalCaseFile.txt",
-            "UPPERCASE_FILE.TXT",
-            "lowercasefile.txt",
-            "lowercasefile",
-            // --- Mixed / Hybrid Cases & Delimiters ---
-            "camelCase_with_snake.txt",
-            "kebab-with_snake-mix.txt",
-            "Pascal_Case_With_Underscores.txt",
-            "mixedCASE_Words.txt",
-            "Numbers123InCamelCase.txt",
-            "number-123-in-kebab.txt",
-            "number_123_in_snake.txt",
-            // --- Spaces & Trailing Whitespace ---
-            "file with spaces.txt",
-            " leading_space.txt",
-            "trailing_space.txt ",
-            "  multiple   spaces  .txt",
-            "draft _v2.txt",
-            "download 1.zip",
-            // --- Special / Control Characters & Escapes ---
-            "file\nwith\nnewlines.txt",
-            "file\twith\ttabs.txt",
-            "file\r\nwith\rwindows_newlines.txt",
-            "file_with_null\0_byte.txt",
-            "file_with_quote\"s.txt",
-            "file's_single_quote.txt",
-            // --- Dotfiles, Hidden Files & Multi-Extensions ---
-            ".config",
-            ".gitignore",
-            ".env.local",
-            "...hidden_file",
-            ".hidden_folder/file.txt",
-            "config.bak",
-            "draft_v3.a.txt",
-            "weird..double..dots.txt",
-            "trailing_dot.",
-            "file_with_no_extension",
-            "archive.tar.gz",
-            // --- Versioning & Sequential Patterns ---
-            "draft_v1.txt",
-            "final_final_v2.docx",
-            "backup_2023_01.zip",
-            "backup_2023.zip",
-            "photo (1).jpg",
-            "photo_001.jpg",
-            "music_001.mp3",
-            "song_001.mp3",
-            "untitled (2).docx",
-            "IMG_20230615_143022.jpg",
-            "Video_001.mp4",
-            "viDeo_002.mp4",
-            // --- Path Separators & Symbols ---
-            "folder/subfolder/file.txt",
-            "C:\\Users\\admin\\file.txt",
-            "file_with_symbol_#1.txt",
-            "price_$100_final.pdf",
-            "100%_working_file.bin",
-            "user@domain_data.json",
-            "tag_[v1.0.0].zip",
-            "math_1+2=3.txt",
-            // --- Unicode, Emojis & Internationalization ---
-            "file_with_unicode_émojis_🎉.txt",
-            "файл.txt",
-            "ファイル.txt",
-            "超⽂件.txt",
-            "ñandú_über_straße.txt",
-            // --- Extreme Edge Cases ---
-            "asdfkjhasdfkjasd.txt",
-            "private_notes.txt",
-            "random_letters_asdfjkl.txt",
-            "style.css",
-            "todo.txt",
-            "presentation.pptx",
-            "file_with_very_long_name_that_goes_on_and_on_and_on_and_on_and_on.txt",
+            "main.js",
+            ".main.js",
+            "app-config.json",
+            "user-profile.png",
+            "get-sorted-data.ts",
+            "item-123-count.txt",
+            "v1-api-routes.go",
+            "_main.js",
+            "_app-config.json",
+            "_user-profile.png",
+            "_get-sorted-data.ts",
+            "_item-123-count.txt",
+            "_archive.tar.gz",
+            "projects",
+            ".projects",
+            "app-config",
+            "user-profile",
+            "get-sorted-data",
+            "item-123-count",
+            "v1-api-routes",
+            "_projects",
+            "_app-config",
+            "_user-profile",
+            "_get-sorted-data",
+            "_item-123-count",
+            "_archive-data",
+        ];
+        names
+    }
+    fn snake_names() -> Vec<&'static str> {
+        let names = vec![
+            "main.js",
+            ".main.js",
+            "app_config.json",
+            "user_profile.png",
+            "get_sorted_data.ts",
+            "item_123_count.txt",
+            "v1_api_routes.go",
+            "_main.js",
+            "_app_config.json",
+            "_user_profile.png",
+            "_get_sorted_data.ts",
+            "_item_123_count.txt",
+            "_archive.tar.gz",
+            "projects",
+            ".projects",
+            "app_config",
+            "user_profile",
+            "get_sorted_data",
+            "item_123_count",
+            "v1_api_routes",
+            "_projects",
+            "_app_config",
+            "_user_profile",
+            "_get_sorted_data",
+            "_item_123_count",
+            "_archive_data",
+        ];
+        names
+    }
+    fn camel_names() -> Vec<&'static str> {
+        let names = vec![
+            "main.js",
+            ".main.js",
+            "appConfig.json",
+            "userProfile.png",
+            "getSortedData.ts",
+            "item123Count.txt",
+            "v1ApiRoutes.go",
+            "_main.js",
+            "_appConfig.json",
+            "_userProfile.png",
+            "_getSortedData.ts",
+            "_item123Count.txt",
+            "_archive.tar.gz",
+            "projects",
+            ".projects",
+            "appConfig",
+            "userProfile",
+            "getSortedData",
+            "item123Count",
+            "v1ApiRoutes",
+            "_projects",
+            "_appConfig",
+            "_userProfile",
+            "_getSortedData",
+            "_item123Count",
+            "_archiveData",
+        ];
+        names
+    }
+    fn pascal_names() -> Vec<&'static str> {
+        let names = vec![
+            "Main.js",
+            ".Main.js",
+            "AppConfig.json",
+            "UserProfile.png",
+            "GetSortedData.ts",
+            "Item123Count.txt",
+            "V1ApiRoutes.go",
+            "_Main.js",
+            "_AppConfig.json",
+            "_UserProfile.png",
+            "_GetSortedData.ts",
+            "_Item123Count.txt",
+            "_Archive.tar.gz",
+            "Projects",
+            ".Projects",
+            "AppConfig",
+            "UserProfile",
+            "GetSortedData",
+            "Item123Count",
+            "V1ApiRoutes",
+            "_Projects",
+            "_AppConfig",
+            "_UserProfile",
+            "_GetSortedData",
+            "_Item123Count",
+            "_ArchiveData",
+        ];
+        names
+    }
+    fn no_convention_names() -> Vec<&'static str> {
+        let names = vec![
+            "biology_notes_unit3_DO_NOT_DELETE.pdf",
+            "Budget 2026 $$$ (FIXED).xlsx",
+            "Class Notes Fall 2025",
+            "cool music project [WIP]",
+            "cool song edit final_v3_really_final.mp3",
+            "Desktop Clean Up (Old)",
+            "DO NOT DELETE",
+            "Draft 1 final (1).docx",
+            "essay_NEW_v2_FINAL.pdf",
+            "family photo - summer vacation (1).jpeg",
+            "IMG_4092.JPG",
+            "IMPORTANT - READ THIS",
+            "lab report - chemistry (backup).docx",
+            "math homework ch1-4",
+            "math homework chapter 4.pages",
+            "misc stuff",
+            "my resume 2026.pdf",
+            "New Folder (2)",
+            "New Folder - Copy",
+            ".New Folder",
+            "..New Folder",
+            "._New Folder",
+            "New Folder",
+            "Photos (1)",
+            "Presentation_for_class_FINAL2.pptx",
+            "Project Notes & Idea List.txt",
+            "Project Stuff & Drafts",
+            "receipts & invoices",
+            "recipe - grandma's cookies.txt",
+            "screen shot 2026-03-12 at 4.15.22 PM.png",
+            "stuff for website.zip",
+            "Tax Documents 2025 $$$",
+            "Taxes_2025_SIGNED(1).pdf",
+            "Untitled document (2).docx",
+            "Zoom Meeting Recording - July 4th.mp4",
+            "zoom recordings - biology",
         ];
         names
     }
 
     #[test]
-    fn test_for_kebab() {
-        let examples = dummy_names();
+    fn all_kebab() {
+        let examples = kebab_names();
         let kebab_tested: Vec<&str> = examples
             .iter()
             .map(|f| f.to_owned())
-            .filter(|f| check_for_kebab_case(&PathBuf::from(&f)))
+            .filter(|f| check_for_kebab_case(&f))
             .collect();
 
-        let expected = vec![
-            "kebab-case-file.txt",
-            "lowercasefile.txt",
-            "lowercasefile",
-            "number-123-in-kebab.txt",
-            "config.bak",
-            "archive.tar.gz",
-            "asdfkjhasdfkjasd.txt",
-            "style.css",
-            "todo.txt",
-            "presentation.pptx",
-        ];
-        assert_eq!(kebab_tested, expected)
+        assert_eq!(kebab_tested, examples)
+    }
+    #[test]
+    fn not_kebab() {
+        let kebab_tested: Vec<&str> = no_convention_names()
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_kebab_case(&f))
+            .collect();
+        for i in &kebab_tested {
+            println!("{:?}", i);
+        }
+        assert!(kebab_tested.is_empty())
+    }
+
+    #[test]
+    fn all_snake() {
+        let examples = snake_names();
+
+        let snake_tested: Vec<&str> = examples
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_snake_case(&f))
+            .collect();
+        assert_eq!(snake_tested, examples)
+    }
+    #[test]
+    fn not_snake() {
+        let snakes: Vec<&str> = no_convention_names()
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_snake_case(&f))
+            .collect();
+        for i in &snakes {
+            println!("{:?}", i);
+        }
+        assert!(snakes.is_empty())
+    }
+
+    #[test]
+    fn all_camel() {
+        let examples = camel_names();
+        let camel_tested: Vec<&str> = examples
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_camel_case(&f))
+            .collect();
+
+        assert_eq!(camel_tested, examples)
+    }
+    #[test]
+    fn not_camel() {
+        let camels: Vec<&str> = no_convention_names()
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_camel_case(&f))
+            .collect();
+        for i in &camels {
+            println!("{:?}", i);
+        }
+        assert!(camels.is_empty())
+    }
+
+    #[test]
+    fn all_pascals() {
+        let examples = pascal_names();
+
+        let pascal_tested: Vec<&str> = examples
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_pascal_case(&f))
+            .collect();
+        assert_eq!(pascal_tested, examples)
+    }
+    #[test]
+    fn not_pascals() {
+        let pascals: Vec<&str> = no_convention_names()
+            .iter()
+            .map(|f| f.to_owned())
+            .filter(|f| check_for_pascal_case(&f))
+            .collect();
+        for i in &pascals {
+            println!("{:?}", i);
+        }
+        assert!(pascals.is_empty())
     }
 }
