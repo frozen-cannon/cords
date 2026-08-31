@@ -1,27 +1,60 @@
 use regex::Regex;
+use crate::Case;
 
-pub fn check_for_kebab_case(target: &str) -> bool {
+pub fn check_case(target: &str) -> Case {
+    if check_for_kebab_case(target) {
+        Case::Kebab
+    } else if check_for_snake_case(target) {
+        Case::Snake
+    } else if check_for_camel_case(target) {
+        Case::Camel
+    } else if check_for_pascal_case(target) {
+        Case::Pascal
+    } else {
+        Case::None
+    }
+}
+
+pub fn check_cases(targets: Vec<&str>) -> Vec<(&str, Case)> {
+    let mut results = vec![];
+    for target in targets {
+        let case = check_case(target);
+        results.push((target, case));
+    }
+    results
+}
+
+fn check_for_kebab_case(target: &str) -> bool {
     let kebab_regex = Regex::new(r"^[_.]?([a-z0-9]+-)*[a-z0-9]+(\.[a-z0-9]+)*$").unwrap();
     kebab_regex.is_match(target)
 }
-pub fn check_for_snake_case(target: &str) -> bool {
+fn check_for_snake_case(target: &str) -> bool {
     let kebab_regex = Regex::new(r"^[_.]?([a-z0-9]+_)*[a-z0-9]+(\.[a-z0-9]+)*$").unwrap();
     kebab_regex.is_match(target)
 }
-pub fn check_for_camel_case(target: &str) -> bool {
+fn check_for_camel_case(target: &str) -> bool {
     let kebab_regex = Regex::new(r"^[_.]?[a-z][a-z0-9]*([A-Z][a-z0-9]*)*(\.[a-z0-9]+)*$").unwrap();
     kebab_regex.is_match(target)
 }
-pub fn check_for_pascal_case(target: &str) -> bool {
+fn check_for_pascal_case(target: &str) -> bool {
     let kebab_regex = Regex::new(r"^[_.]?([A-Z][a-z0-9]*)+(\.[a-z0-9]+)*$").unwrap();
     kebab_regex.is_match(target)
 }
 
+pub fn convert_to_kebab(name: &str, case: Case) -> &str {
+    match case {
+        Case::None => {from_None(name)},
+        _ => {name}
+    }
+}
+
+fn from_None(target: &str) -> &str {
+    target
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::caser::{
-        check_for_camel_case, check_for_kebab_case, check_for_pascal_case, check_for_snake_case,
-    };
+    use crate::caser::*;
 
     fn kebab_names() -> Vec<&'static str> {
         let names = vec![
@@ -56,27 +89,27 @@ mod tests {
     }
     fn snake_names() -> Vec<&'static str> {
         let names = vec![
-            "main.js",
-            ".main.js",
+            // "main.js", // this defaults to kebab
+            // ".main.js", // this defaults to kebab
             "app_config.json",
             "user_profile.png",
             "get_sorted_data.ts",
             "item_123_count.txt",
             "v1_api_routes.go",
-            "_main.js",
+            // "_main.js", // this defaults to kebab
             "_app_config.json",
             "_user_profile.png",
             "_get_sorted_data.ts",
             "_item_123_count.txt",
-            "_archive.tar.gz",
-            "projects",
-            ".projects",
+            // "_archive.tar.gz", // this defaults to kebab
+            // "projects", // this defaults to kebab
+            // ".projects", // this defaults to kebab
             "app_config",
             "user_profile",
             "get_sorted_data",
             "item_123_count",
             "v1_api_routes",
-            "_projects",
+            // "_projects", // this defaults to kebab
             "_app_config",
             "_user_profile",
             "_get_sorted_data",
@@ -87,27 +120,27 @@ mod tests {
     }
     fn camel_names() -> Vec<&'static str> {
         let names = vec![
-            "main.js",
-            ".main.js",
+            // "main.js", // this defaults to kebab
+            // ".main.js", // this defaults to kebab
             "appConfig.json",
             "userProfile.png",
             "getSortedData.ts",
             "item123Count.txt",
             "v1ApiRoutes.go",
-            "_main.js",
+            // "_main.js", // this defaults to kebab
             "_appConfig.json",
             "_userProfile.png",
             "_getSortedData.ts",
             "_item123Count.txt",
-            "_archive.tar.gz",
-            "projects",
-            ".projects",
+            // "_archive.tar.gz", // this defaults to kebab
+            // "projects", // this defaults to kebab
+            // ".projects", // this defaults to kebab
             "appConfig",
             "userProfile",
             "getSortedData",
             "item123Count",
             "v1ApiRoutes",
-            "_projects",
+            // "_projects", // this defaults to kebab
             "_appConfig",
             "_userProfile",
             "_getSortedData",
@@ -149,6 +182,9 @@ mod tests {
     }
     fn no_convention_names() -> Vec<&'static str> {
         let names = vec![
+            "..New Folder",
+            "._New Folder",
+            ".New Folder",
             "biology_notes_unit3_DO_NOT_DELETE.pdf",
             "Budget 2026 $$$ (FIXED).xlsx",
             "Class Notes Fall 2025",
@@ -168,9 +204,6 @@ mod tests {
             "my resume 2026.pdf",
             "New Folder (2)",
             "New Folder - Copy",
-            ".New Folder",
-            "..New Folder",
-            "._New Folder",
             "New Folder",
             "Photos (1)",
             "Presentation_for_class_FINAL2.pptx",
@@ -185,6 +218,47 @@ mod tests {
             "Untitled document (2).docx",
             "Zoom Meeting Recording - July 4th.mp4",
             "zoom recordings - biology",
+        ];
+        names
+    }
+    fn conventioned_names() -> Vec<&'static str> {
+        let names = vec![
+            ".new-folder",
+            ".new-folder",
+            ".new-folder",
+            "biology-notes-unit3-do-not-delete.pdf",
+            "budget-2026-fixed.xlsx",
+            "class-notes-fall-2025",
+            "cool-music-project-wip",
+            "cool-song-edit-final-v3-really-final.mp3",
+            "desktop-clean-up-old",
+            "do-not-delete",
+            "draft-1-final-1.docx",
+            "essay-new-v2-final.pdf",
+            "family-photo-summer-vacation-1.jpeg",
+            "img-4092.jpg",
+            "important-read-this",
+            "lab-report-chemistry-backup.docx",
+            "math-homework-ch1-4",
+            "math-homework-chapter-4.pages",
+            "misc-stuff",
+            "my-resume-2026.pdf",
+            "new-folder",
+            "new-folder-2",
+            "new-folder-copy",
+            "photos-1",
+            "presentation-for-class-final2.pptx",
+            "project-notes-idea-list.txt",
+            "project-stuff-drafts",
+            "receipts-invoices",
+            "recipe-grandmas-cookies.txt",
+            "screen-shot-2026-03-12-at-4-15-22-pm.png",
+            "stuff-for-website.zip",
+            "tax-documents-2025",
+            "taxes-2025-signed-1.pdf",
+            "untitled-document-2.docx",
+            "zoom-meeting-recording-july-4th.mp4",
+            "zoom-recordings-biology",
         ];
         names
     }
@@ -212,7 +286,6 @@ mod tests {
         }
         assert!(kebab_tested.is_empty())
     }
-
     #[test]
     fn all_snake() {
         let examples = snake_names();
@@ -236,7 +309,6 @@ mod tests {
         }
         assert!(snakes.is_empty())
     }
-
     #[test]
     fn all_camel() {
         let examples = camel_names();
@@ -260,7 +332,6 @@ mod tests {
         }
         assert!(camels.is_empty())
     }
-
     #[test]
     fn all_pascals() {
         let examples = pascal_names();
@@ -283,5 +354,28 @@ mod tests {
             println!("{:?}", i);
         }
         assert!(pascals.is_empty())
+    }
+
+    #[test]
+    fn check_casing() {
+        let kebabs = kebab_names();
+        for name in kebabs {
+            assert_eq!(Case::Kebab, check_case(&name));
+        }
+
+        let snakes = snake_names();
+        for snake in snakes {
+            assert_eq!(Case::Snake, check_case(&snake))
+        }
+
+        let pascals = pascal_names();
+        for pascal in pascals {
+            assert_eq!(Case::Pascal, check_case(pascal))
+        }
+
+        let camels = camel_names();
+        for camel in camels {
+            assert_eq!(Case::Camel, check_case(camel))
+        }
     }
 }
