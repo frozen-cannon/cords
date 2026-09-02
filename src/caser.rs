@@ -15,11 +15,11 @@ pub fn check_case(target: &str) -> Case {
     }
 }
 
-pub fn check_cases(targets: Vec<&str>) -> Vec<(&str, Case)> {
+pub fn check_cases<'a>(targets: &'a Vec<&'a str>) -> Vec<(&'a str, Case)> {
     let mut results = vec![];
     for target in targets {
         let case = check_case(target);
-        results.push((target, case));
+        results.push((*target.clone(), case));
     }
     results
 }
