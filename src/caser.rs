@@ -1,5 +1,5 @@
-use regex::Regex;
 use crate::Case;
+use regex::Regex;
 
 pub fn check_case(target: &str) -> Case {
     if check_for_kebab_case(target) {
@@ -43,8 +43,8 @@ fn check_for_pascal_case(target: &str) -> bool {
 
 pub fn convert_to_kebab(name: &str, case: Case) -> &str {
     match case {
-        Case::None => {from_None(name)},
-        _ => {name}
+        Case::None => from_None(name),
+        _ => name,
     }
 }
 
