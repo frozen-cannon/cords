@@ -1,5 +1,9 @@
 # Cords
 
+# Halted
+
+This project was completely stopped, and started over on anoter repo.
+
 This tool enforces a file naming convention on a given directory
 
 ## Features
